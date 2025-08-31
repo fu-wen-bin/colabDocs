@@ -49,13 +49,12 @@ export default function OauthCallback () {
 
       try {
         // 向后端发送授权码获取用户信息
-        const response = await axios.get(
-          `http://localhost:8888/oauth/callback?code=${code}`, {
+        const response = await axios.get(`/oauth/callback?code=${code}`, {
             withCredentials: true, // 允许跨域请求携带cookie
           })
         console.log('后端响应:', response)
 
-        // 修改：从response.data获取数据
+        // 从response.data获取数据
         const userData = response.data
 
         const values: UserValues = {

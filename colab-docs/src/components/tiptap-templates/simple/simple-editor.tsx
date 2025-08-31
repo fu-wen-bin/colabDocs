@@ -32,11 +32,12 @@ import type {
   CollaborationUser,
 } from '@/components/CollaborationUsers/UserAvatar'
 import { useNavigate } from 'react-router'
+import { Icon } from '@/components/Icon'
 
 export function SimpleEditor ({ showToolbar = true }) {
   const toolbarRef = useRef<HTMLDivElement>(null)
   // Hocuspocus Provider
-  // 修改：为每个文档创建独立的 Y.Doc
+  // 为每个文档创建独立的 Y.Doc
   const [doc, setDoc] = useState<Y.Doc | null>(null)
   const providerRef = useRef<HocuspocusProvider | null>(null)
   const [isEditorReady, setIsEditorReady] = useState(false)
@@ -373,6 +374,20 @@ export function SimpleEditor ({ showToolbar = true }) {
           <p className="text-lg text-gray-600 dark:text-gray-400">
             {connectionStatus === 'connecting'
               ? '正在连接服务器...' : '正在加载文档...'}
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  // 没有 fileId 时显示占位内容
+  if (!fileId) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-white dark:bg-gray-900">
+        <div className="text-center">
+          <Icon name="FileText" className="h-16 w-16 text-gray-400 mb-4 mx-auto" />
+          <p className="text-lg text-gray-600 dark:text-gray-400">
+            请选择一个文档开始编辑
           </p>
         </div>
       </div>

@@ -1,14 +1,10 @@
 import React, { useRef } from 'react';
-
-// 修复导入路径，指向正确的位置
-import FileItemMenu from './FileItemMenu.tsx';
-
 import { Icon } from '@/components/Icon.tsx';
 import { cn } from '@/utils/utils.ts';
 import { useNavigate } from 'react-router'
 import { useEditorStore } from '@/stores/editorStore.ts';
 import type { FileItem, FileTreeProps } from '@/pages/Doc/type.ts'
-
+import { useMenuStore } from '@/stores/menuStore.ts'
 
 const FileTree: React.FC<FileTreeProps> = ({
   files,
@@ -27,20 +23,15 @@ const FileTree: React.FC<FileTreeProps> = ({
   showNewItemInput,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // 使用统一的状态管理
   const fileId = useEditorStore((state) => state.fileId)
   const setFileId = useEditorStore((state) => state.setFileId)
   const navigate = useNavigate()
+  const { showMenu, hideMenu } = useMenuStore()
 
   // 逐个渲染单个文件
   const renderFile = (file: FileItem): React.ReactNode => {
-    // 修正：使用正确地选中状态判断
     const isSelected = fileId === file.id;
     const isItemRenaming = isRenaming === file.id;
-
-
-    console.log(fileId);
 
     return (
       <div key={file.id}>
@@ -52,9 +43,8 @@ const FileTree: React.FC<FileTreeProps> = ({
             isSelected && [
               'bg-blue-500/10 dark:bg-blue-400/15',
               'text-blue-700 dark:text-blue-300',
-              'border-2 border-blue-500 dark:border-blue-400',
+              'border-l-3 border-blue-500 dark:border-blue-400',
               'shadow-sm shadow-blue-500/20',
-              'z-10'
             ],
             // 非选中状态样式
             !isSelected && [
@@ -68,8 +58,8 @@ const FileTree: React.FC<FileTreeProps> = ({
           )}
           onClick={(e: React.MouseEvent) => {
             e.stopPropagation()
+            hideMenu() // 点击文件时关闭菜单
             setFileId(file.id)
-            // 导航到文档编辑页面
             navigate(`/doc?fileId=${file.id}`)
           }}
         >
@@ -123,35 +113,31 @@ const FileTree: React.FC<FileTreeProps> = ({
           </div>
 
           {/* 快捷操作按钮 - 三个点菜单 */}
-          <div
-            className={cn(
-              'flex items-center space-x-1 opacity-0 group-hover:opacity-100',
-              'transition-all duration-300 transform translate-x-2 group-hover:translate-x-0',
-              'z-[100]', // 确保菜单显示在最上层
-            )}
-          >
+          {!isItemRenaming && (
             <div
-              className={cn('transition-all duration-300 transform hover:scale-110')}
-              onClick={(e) => {
-                e.stopPropagation(); // 防止触发文件选择
-              }}
+              className={cn(
+                'flex items-center space-x-1 opacity-0 group-hover:opacity-100',
+                'transition-all duration-300 transform translate-x-2 group-hover:translate-x-0',
+                'z-[100]',
+              )}
             >
-              <FileItemMenu
-                file={file}
-                onShare={onShare}
-                onDelete={onDelete}
-                onRename={onRename}
-                onDuplicate={onDuplicate}
-                onDownload={onDownload}
-                className={cn(
-                  'p-1.5 rounded-lg transition-all duration-300',
-                  isSelected
-                    ? 'hover:bg-blue-100/50 text-blue-600 hover:text-blue-700'
-                    : 'hover:bg-blue-100 dark:hover:bg-slate-600 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400',
-                )}
-              />
+              <button
+                className="p-1 cursor-pointer bg-none rounded-full dark:hover:bg-slate-700 text-gray-500 hover:text-gray-700 dark:text-slate-400 dark:hover:text-slate-300 transition-colors"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  showMenu(
+                    file,
+                    { x: rect.right + 5, y: rect.top },
+                    { onShare, onDelete, onRename, onDuplicate, onDownload }
+                  )
+                }}
+                title="更多操作"
+              >
+                <Icon name="EllipsisVertical" className="h-4 w-4" />
+              </button>
             </div>
-          </div>
+          )}
 
           {/* 选中状态的光晕效果 */}
           {isSelected && (

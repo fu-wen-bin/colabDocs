@@ -42,7 +42,6 @@ function getParam(requestParameters, key) {
 // 使用动态 import 以在 CommonJS 中加载可能为 ESM-only 的依赖
 async function createHocuspocusServer () {
   const { Server } = await import('@hocuspocus/server')
-  const { Database } = await import('@hocuspocus/extension-database')
   const { TiptapTransformer } = await import('@hocuspocus/transformer')
 
   let debounced
@@ -51,111 +50,6 @@ async function createHocuspocusServer () {
     // 设置服务器级别的防抖
     debounce: 3000, // Hocuspocus 内置防抖，3秒内的多次更新会合并
     extensions: [
-
-      // 数据库扩展
-      /*new Database({
-        // 基本 MySQL 连接配置
-        type: 'mysql',
-        host: sql_config.host,
-        port: parseInt(process.env.DB_PORT || '3306'),
-        database: process.env.DB_NAME || 'collaboration_db',
-        user: process.env.DB_USER || 'db_user',
-        password: process.env.DB_PASSWORD || 'password',
-
-        // 自定义表名和字段
-        tableName: 'document_contents', // 您的表名
-
-        // 自定义查询 - 适应您的表结构
-        async fetch(documentName) {
-          logger.info(`[2025-08-27 14:01:43] 正在加载文档 ${documentName} (用户: fu-wen-bin)`)
-
-          try {
-            // 获取连接
-            const connection = await this.pool.getConnection()
-
-            try {
-              // 自定义查询 - 根据您的表结构调整
-              const [rows] = await findContent()
-
-              if (rows.length === 0) {
-                logger.info(`文档 ${documentName} 不存在，将创建新文档`)
-                return null
-              }
-
-              // 记录文档加载
-              logger.info(`文档 ${documentName} 已加载，标题: ${rows[0].title}`)
-
-              // 返回文档内容（YDOC二进制数据）
-              return rows[0].doc_content
-            } finally {
-              // 释放连接
-              connection.release()
-            }
-          } catch (error) {
-            logger.error(`加载文档失败: ${error.message}`)
-            return null
-          }
-        },
-
-        async store(documentName, state) {
-          logger.info(`[2025-08-27 14:01:43] 正在保存文档 ${documentName} (用户: fu-wen-bin)`)
-
-          try {
-            const connection = await this.pool.getConnection()
-
-            try {
-              // 检查文档是否存在
-              const [existingDoc] = await connection.execute(
-                'SELECT doc_id FROM document_contents WHERE doc_id = ?',
-                [documentName]
-              )
-
-              const currentTime = new Date().toISOString().slice(0, 19).replace('T', ' ')
-
-              if (existingDoc.length === 0) {
-                // 插入新文档
-                await connection.execute(
-                  `INSERT INTO document_contents (
-                  doc_id, doc_content, created_at, updated_at
-                ) VALUES (?, ?, ?, ?)`,
-                  [documentName, state, currentTime, currentTime]
-                )
-
-                // 可能需要在metadata表中也创建记录
-                logger.info(`创建了新文档: ${documentName}`)
-                  `INSERT INTO document_metadata (
-                  doc_id, title, owner_id, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?)`,
-                  [documentName, '未命名文档', 'system', currentTime, currentTime]
-                )
-
-                logger.info(`创建了新文档: ${documentName}`)
-              } else {
-                // 更新现有文档
-                await connection.execute(
-                  'UPDATE document_contents SET doc_content = ?, updated_at = ? WHERE doc_id = ?',
-                  [state, currentTime, documentName]
-                )
-
-                // 更新元数据中的最后修改时间
-                await connection.execute(
-                  'UPDATE document_metadata SET updated_at = ? WHERE doc_id = ?',
-                  [currentTime, documentName]
-                )
-
-                logger.info(`更新了文档: ${documentName}`)
-              }
-
-              return true
-            } finally {
-              connection.release()
-            }
-          } catch (error) {
-            logger.error(`保存文档失败: ${error.message}`)
-            return false
-          }
-        }
-      })*/
     ],
 
     // 验证用户身份
@@ -193,7 +87,7 @@ async function createHocuspocusServer () {
     },
 
     // 连接验证与权限控制
-    async connected ({ documentName, context, clientsCount }) {
+    async connected ({ documentName, context, token }) {
       // 从 connection.context 获取在 onAuthenticate 中设置的用户信息
       const user = context?.user
 

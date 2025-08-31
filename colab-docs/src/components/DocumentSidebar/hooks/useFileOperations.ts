@@ -5,7 +5,6 @@ import axios from '@/api'
 import type { FileItem } from '@/pages/Doc/type.ts'
 
 interface UseFileOperationsReturn {
-  handleShare: (file: FileItem) => void;
   handleDownload: (file: FileItem) => Promise<void>;
   handleDuplicate: (file: FileItem) => Promise<void>;
   handleDelete: (file: FileItem) => Promise<void>;
@@ -14,20 +13,11 @@ interface UseFileOperationsReturn {
 }
 
 export const useFileOperations = (refreshFiles: () => Promise<void>): UseFileOperationsReturn => {
-  // 处理文件分享
-  const handleShare = useCallback((file: FileItem) => {
-    // TODO: 实现分享功能
-    console.log('Share file:', file)
-    toast('分享功能开发中...', {
-      icon: '⌛',
-    })
-
-
-  }, [])
 
   // 处理文件下载
   const handleDownload = useCallback(async (file: FileItem) => {
-    try {
+    toast('功能开发中，敬请期待 ', { icon: '🚧' })
+    /*try {
       // 调用后端下载接口
       const response = await axios.post('/doc/download', {
         fileId: file.id,
@@ -52,7 +42,7 @@ export const useFileOperations = (refreshFiles: () => Promise<void>): UseFileOpe
     } catch (error) {
       console.error('下载文件失败:', error)
       toast.error('下载文件失败，请重试')
-    }
+    }*/
   }, [])
 
   // 处理文件复制
@@ -158,7 +148,6 @@ export const useFileOperations = (refreshFiles: () => Promise<void>): UseFileOpe
   )
 
   return {
-    handleShare,
     handleDownload,
     handleDuplicate,
     handleDelete,

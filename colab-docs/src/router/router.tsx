@@ -2,11 +2,12 @@ import React from 'react'
 import { BrowserRouter, useRoutes } from 'react-router'
 
 // 使用React.lazy懒加载组件
-const Home = React.lazy(() => import('../pages/Home'))
-const Auth = React.lazy(() => import('../pages/Auth'))
-const AccountLogin = React.lazy(() => import('../pages/Auth/AccountLogin'))
-const Callback = React.lazy(() => import('../pages/Auth/Callback'))
-const Doc = React.lazy(() => import('../pages/Doc'))
+const Home = React.lazy(() => import('@/pages/Home'))
+const Auth = React.lazy(() => import('@/pages/Auth'))
+const AccountLogin = React.lazy(() => import('@/pages/Auth/AccountLogin'))
+const Callback = React.lazy(() => import('@/pages/Auth/Callback'))
+const Doc = React.lazy(() => import('@/pages/Doc'))
+const Share = React.lazy(() => import('@/pages/Share'))
 
 const routes = [
   {
@@ -32,6 +33,10 @@ const routes = [
   {
     path: '/doc',
     element: <Doc/>,
+  },
+  {
+    path:'/share/:fileId',
+    element: <Share/>
   }
 ]
 

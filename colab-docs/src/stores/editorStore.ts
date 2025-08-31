@@ -32,6 +32,7 @@ export interface EditorStore {
   setConnectedUsers: (users: CollaborationUser[]) => void
   setCurrentUser: (user: CollaborationUser | null) => void
   setConnectionStatus: (status: string) => void
+  cleanupEditor: () => void
 }
 
 export const useEditorStore = create<EditorStore>((set) => ({
@@ -54,6 +55,13 @@ export const useEditorStore = create<EditorStore>((set) => ({
   setConnectedUsers: (users) => set({ connectedUsers: users }),
   setCurrentUser: (user) => set({ currentUser: user }),
   setConnectionStatus: (status) => set({ connectionStatus: status }),
+  cleanupEditor: () => set({
+    editor: null,
+    provider: null,
+    connectedUsers: [],
+    connectionStatus: 'disconnected',
+    fileId: null,
+  }),
 }))
 
 // 抛出钩子函数以便在组件中使用 -- 避免全局订阅带来的多余渲染问题

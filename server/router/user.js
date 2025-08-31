@@ -10,7 +10,10 @@ const {
 } = require('../controllers/Account')
 const axios = require('axios')
 const jwt = require('jsonwebtoken')
-const COOKIE_MAX_AGE = 400 * 24 * 60 * 60 * 1000 // 400天
+require('dotenv').config()
+
+const COOKIE_MAX_AGE = parseInt(process.env.COOKIE_MAX_AGE, 10) ||
+  400 * 24 * 60 * 60 * 1000 // 400天
 
 router.prefix('/user') // 路由前缀，所有路由都以 /user 开头
 

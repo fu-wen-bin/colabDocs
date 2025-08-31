@@ -1,8 +1,9 @@
 import axios from 'axios'
 import toast from 'react-hot-toast'
+import { http_server_url } from '@/utils/defaultConfig.ts'
 
 // 设置axios的默认地址配置
-axios.defaults.baseURL = 'http://localhost:8888'
+axios.defaults.baseURL = http_server_url
 // 关键：允许跨站发送cookie（用于 github_token）
 axios.defaults.withCredentials = true
 

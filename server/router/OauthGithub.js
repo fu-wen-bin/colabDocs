@@ -8,7 +8,8 @@ require('dotenv').config()
 const clientID = process.env.GITHUB_CLIENT_ID || 'Ov23liLWI73TRxSWHiPg'
 const clientSecret = process.env.GITHUB_CLIENT_SECRET ||
                      '4a6368fbc73fe2ae4e260726fc7e64b8904ea8c4'
-const COOKIE_MAX_AGE = 400 * 24 * 60 * 60 * 1000 // 400天
+const COOKIE_MAX_AGE = parseInt(process.env.COOKIE_MAX_AGE, 10) ||
+  400 * 24 * 60 * 60 * 1000 // 400天
 
 // GitHub授权回调处理
 router.get('/oauth/callback', async (ctx) => {

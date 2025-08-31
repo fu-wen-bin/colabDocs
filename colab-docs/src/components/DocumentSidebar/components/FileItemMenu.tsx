@@ -1,60 +1,25 @@
-'use client'
-
-import React, { useEffect, useRef, useState } from 'react'
-import type { FileItem } from '@/pages/Doc/type.ts'
+import React, { useEffect, useRef } from 'react'
 import { Icon } from '@/components/Icon.tsx'
 import { cn } from '@/utils/utils.ts'
+import { useMenuStore } from '@/stores/menuStore.ts'
 
-interface FileItemMenuProps {
-  file: FileItem;
-  onShare?: (file: FileItem) => void;
-  onDelete?: (file: FileItem) => void;
-  onRename?: (file: FileItem) => void;
-  onDuplicate?: (file: FileItem) => void;
-  onDownload?: (file: FileItem) => void;
-  className?: string;
-  contextMenuPosition?: { x: number; y: number } | null; // 右键菜单位置
-  onClose?: () => void; // 关闭菜单的回调
-  onCloseContextMenu?: () => void; // 关闭右键菜单的回调
-}
 
-const FileItemMenu = ({
-  file,
-  onShare,
-  onDelete,
-  onRename,
-  onDuplicate,
-  onDownload,
-  className,
-  contextMenuPosition,
-  onClose,
-}: FileItemMenuProps) => {
-  const [isOpen, setIsOpen] = useState(false)
+// 全局菜单组件
+export const GlobalFileMenu: React.FC = () => {
+  const { isVisible, position, targetFile, callbacks, hideMenu } = useMenuStore()
   const menuRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
 
-  // 如果是右键菜单模式
-  const isContextMenu = !!contextMenuPosition
-
-  // 处理点击外部关闭
+  // 点击外部关闭
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target as Node) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(event.target as Node)
-      ) {
-        if (isContextMenu) {
-          onClose?.()
-        } else {
-          setIsOpen(false)
-        }
+      if (!menuRef.current) return
+      if (!menuRef.current.contains(event.target as Node)) {
+        hideMenu()
       }
     }
 
-    if ((isContextMenu || isOpen)) {
-      // 使用 setTimeout 避免立即触发
+    if (isVisible) {
+      // 延迟添加事件，避免立即触发
       setTimeout(() => {
         document.addEventListener('mousedown', handleClickOutside)
       }, 0)
@@ -63,87 +28,82 @@ const FileItemMenu = ({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [isOpen, isContextMenu, onClose])
+  }, [isVisible, hideMenu])
 
-  const handleMenuClick = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setIsOpen(!isOpen) // 防止触发文件选择
-    if (!isContextMenu) {
-      onClose?.()
+  if (!isVisible || !position || !targetFile) return null
+
+  // 边界检测，防止菜单超出视口
+  const adjustPosition = () => {
+    const menuWidth = 180
+    const menuHeight = 220
+    let { x, y } = position
+
+    if (x + menuWidth > window.innerWidth) {
+      x = window.innerWidth - menuWidth - 10
+    }
+    if (y + menuHeight > window.innerHeight) {
+      y = window.innerHeight - menuHeight - 10
     }
 
+    return { x, y }
   }
 
-  const handleMenuItemClick = (action: () => void) => (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    action()
-    if (isContextMenu) {
-      onClose?.()
-    } else {
-      setIsOpen(false)
-    }
-  }
+  const adjustedPosition = adjustPosition()
 
   const menuItems = [
     {
       icon: 'Share2',
       label: '分享',
-      action: () => onShare?.(file),
-      show: !!onShare,
+      action: () => callbacks.onShare?.(targetFile),
+      show: !!callbacks.onShare,
       className: 'text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20',
     },
     {
       icon: 'Download',
       label: '下载',
-      action: () => onDownload?.(file),
-      show: !!onDownload && file.type === 'file',
+      action: () => callbacks.onDownload?.(targetFile),
+      show: !!callbacks.onDownload && targetFile.type === 'file',
       className: 'text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20',
     },
     {
       icon: 'Pencil',
       label: '重命名',
-      action: () => onRename?.(file),
-      show: !!onRename,
+      action: () => callbacks.onRename?.(targetFile),
+      show: !!callbacks.onRename,
       className: 'text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-800',
     },
     {
       icon: 'Copy',
       label: '复制为副本',
-      action: () => onDuplicate?.(file),
-      show: !!onDuplicate,
+      action: () => callbacks.onDuplicate?.(targetFile),
+      show: !!callbacks.onDuplicate,
       className: 'text-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800',
     },
     {
       icon: 'Trash',
       label: '删除',
-      action: () => onDelete?.(file),
-      show: !!onDelete,
+      action: () => callbacks.onDelete?.(targetFile),
+      show: !!callbacks.onDelete,
       className: 'text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20',
       divider: true,
     },
   ].filter((item) => item.show)
 
-  // 渲染菜单内容
-  const renderMenu = () => (
+  const handleMenuItemClick = (action: () => void) => (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    action()
+    hideMenu()
+  }
+
+  return (
     <div
       ref={menuRef}
-      className="bg-white dark:bg-slate-800 shadow-lg rounded-lg border border-gray-200 dark:border-slate-700 py-1 min-w-[140px] z-[9999]"
-      style={
-        isContextMenu
-          ? {
-              position: 'fixed',
-              left: `${contextMenuPosition.x}px`,
-              top: `${contextMenuPosition.y}px`,
-            }
-          : {
-              position: 'absolute',
-              right: 0,
-              top: '100%',
-              marginTop: '4px',
-            }
-      }
+      className="fixed z-[9999] bg-white dark:bg-slate-800 shadow-lg rounded-lg border border-gray-200 dark:border-slate-700 py-1 min-w-[180px] animate-in fade-in zoom-in-95 duration-100"
+      style={{
+        left: `${adjustedPosition.x}px`,
+        top: `${adjustedPosition.y}px`,
+      }}
       onClick={(e) => e.stopPropagation()}
     >
       {menuItems.map((item, index) => (
@@ -153,7 +113,7 @@ const FileItemMenu = ({
           )}
           <button
             className={cn(
-              'w-full text-left px-3 py-2 text-sm flex items-center transition-colors',
+              'cursor-pointer w-full text-left px-3 py-2 text-sm flex items-center transition-colors',
               'dark:text-slate-300 dark:hover:text-white',
               item.className,
             )}
@@ -166,27 +126,4 @@ const FileItemMenu = ({
       ))}
     </div>
   )
-
-  // 如果是右键菜单模式，直接渲染菜单
-  if (isContextMenu) {
-    return renderMenu()
-  }
-
-  // 否则渲染带按钮的菜单
-  return (
-    <div className={cn('relative', className)}>
-      <button
-        ref={buttonRef}
-        className="p-1 cursor-pointer bg-none rounded-full dark:hover:bg-slate-700 text-gray-500 hover:text-gray-700 dark:text-slate-400 dark:hover:text-slate-300 transition-colors opacity-0 group-hover:opacity-100"
-        onClick={handleMenuClick}
-        title="更多操作"
-      >
-        <Icon name="EllipsisVertical" className="h-4 w-4" />
-      </button>
-
-      {isOpen && renderMenu()}
-    </div>
-  )
 }
-
-export default FileItemMenu

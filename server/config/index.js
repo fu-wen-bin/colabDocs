@@ -29,7 +29,7 @@ const allServices = {
       // 执行各种增删改查的sql语句操作
       const [rows] = await conn.query(sql, values) // rows是查询结果，fields是字段信息
       // 释放连接
-      conn.release()  // 修改这里：使用conn.release()而不是pool.releaseConnection
+      conn.release()  // 使用conn.release()而不是pool.releaseConnection
       // 返回查询结果
       return Promise.resolve(rows)
     } catch (error) {
